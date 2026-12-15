@@ -1,0 +1,18 @@
+{
+  "name": "dual-screen-xmas",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A 3D particle Christmas tree for one screen or two, with WebSocket and same-browser split-screen sync.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "three": "^0.160.0",
+    "ws": "^8.18.3"
+  }
+}
