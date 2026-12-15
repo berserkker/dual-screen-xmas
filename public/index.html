@@ -10,6 +10,11 @@
     <link rel="preload" href="./fonts/Cinzel-Regular.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="./css/app.css" />
     <script src="./sync-config.js"></script>
+    <script>
+      if (new URLSearchParams(window.location.search).get('mode') === 'full') {
+        document.documentElement.classList.add('direct-full');
+      }
+    </script>
     <script type="importmap">
       {
         "imports": {
@@ -25,12 +30,21 @@
       <div class="vignette" aria-hidden="true"></div>
 
       <div id="greeting" class="greeting" aria-hidden="false">
-        <span class="greeting-star" aria-hidden="true">
-          <svg viewBox="0 0 32 32">
-            <path d="M16 1.5 19.6 11l9.9 1.2-7.4 6.6 2.1 9.7L16 23.3 7.8 28.5l2.1-9.7-7.4-6.6L12.4 11z" />
-          </svg>
-        </span>
-        <h1 class="greeting-title">Merry Christmas</h1>
+        <div id="greetingClub" class="greeting-club" hidden></div>
+        <div class="greeting-row">
+          <span class="greeting-star" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path d="M16 1.5 19.6 11l9.9 1.2-7.4 6.6 2.1 9.7L16 23.3 7.8 28.5l2.1-9.7-7.4-6.6L12.4 11z" />
+            </svg>
+          </span>
+          <h1 class="greeting-title">Merry Christmas</h1>
+        </div>
+        <div id="greetingSponsor" class="greeting-sponsor" hidden>
+          <span class="greeting-sponsor-label">鸣谢</span>
+          <span class="greeting-sponsor-separator" aria-hidden="true">·</span>
+          <a id="greetingSponsorLink" hidden target="_blank" rel="noopener noreferrer"></a>
+          <span id="greetingSponsorText"></span>
+        </div>
       </div>
 
       <section id="entry" class="entry" aria-label="选择显示模式">
@@ -113,6 +127,7 @@
         <div class="credits-card">
           <button id="creditsClose" class="credits-close" type="button" aria-label="关闭">×</button>
           <h2 id="creditsTitle">Merry Christmas</h2>
+          <p id="creditsSponsor" hidden></p>
           <p>
             音乐：Kevin MacLeod 演奏的 “We Wish You a Merry Christmas” 器乐版，按
             <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>

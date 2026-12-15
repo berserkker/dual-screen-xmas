@@ -6,10 +6,43 @@ import {
   roomFromLocation,
 } from './sync.js';
 
+function readLabel(value, maxLength = 48) {
+  if (!value) return '';
+  const normalized = String(value)
+    .normalize('NFC')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return Array.from(normalized).slice(0, maxLength).join('');
+}
+
+function readSponsorUrl(value) {
+  if (!value) return null;
+  const raw = String(value).trim();
+  if (!/^https?:\/\//i.test(raw)) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+const searchParams = new URLSearchParams(window.location.search);
+const directFull = searchParams.get('mode') === 'full';
+const clubName = readLabel(searchParams.get('club') || searchParams.get('group'));
+const sponsorName = readLabel(searchParams.get('sponsor'));
+const sponsorUrl = readSponsorUrl(searchParams.get('sponsorUrl'));
+
 const app = document.querySelector('#app');
 const canvas = document.querySelector('#scene');
 const entry = document.querySelector('#entry');
 const greeting = document.querySelector('#greeting');
+const greetingClub = document.querySelector('#greetingClub');
+const greetingSponsor = document.querySelector('#greetingSponsor');
+const greetingSponsorLink = document.querySelector('#greetingSponsorLink');
+const greetingSponsorText = document.querySelector('#greetingSponsorText');
 const modeButtons = [...document.querySelectorAll('.mode-button')];
 const pairIndicator = document.querySelector('#pairIndicator');
 const pairSlots = [...pairIndicator.querySelectorAll('.slot')];
@@ -19,6 +52,7 @@ const menuBtn = document.querySelector('#menuBtn');
 const creditsBtn = document.querySelector('#creditsBtn');
 const credits = document.querySelector('#credits');
 const creditsClose = document.querySelector('#creditsClose');
+const creditsSponsor = document.querySelector('#creditsSponsor');
 const fatal = document.querySelector('#fatal');
 
 const room = roomFromLocation();
@@ -38,6 +72,7 @@ let musicDesired = false;
 let serverPromise = null;
 let lastPairState = '';
 let firstFrameDone = false;
+let directFullscreenPending = directFull;
 
 function updateMusicButton() {
   if (!audio) return;
@@ -75,6 +110,42 @@ function setupAudio() {
     audio.addEventListener(eventName, updateMusicButton);
   }
   updateMusicButton();
+}
+
+function applyPromoBranding() {
+  if (clubName) {
+    greetingClub.textContent = clubName;
+    greetingClub.hidden = false;
+    document.title = `${clubName} · Merry Christmas`;
+  }
+
+  if (!sponsorName) return;
+
+  greetingSponsor.hidden = false;
+  if (sponsorUrl) {
+    greetingSponsorLink.textContent = sponsorName;
+    greetingSponsorLink.href = sponsorUrl;
+    greetingSponsorLink.setAttribute('aria-label', `鸣谢：${sponsorName}`);
+    greetingSponsorLink.hidden = false;
+    greetingSponsorText.hidden = true;
+  } else {
+    greetingSponsorText.textContent = sponsorName;
+    greetingSponsorText.hidden = false;
+    greetingSponsorLink.hidden = true;
+  }
+
+  creditsSponsor.hidden = false;
+  creditsSponsor.replaceChildren('鸣谢：');
+  if (sponsorUrl) {
+    const link = document.createElement('a');
+    link.href = sponsorUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = sponsorName;
+    creditsSponsor.append(link);
+  } else {
+    creditsSponsor.append(sponsorName);
+  }
 }
 
 function setBusy(value) {
@@ -136,6 +207,7 @@ function activateMode(nextMode, nextSession) {
     delete app.dataset.side;
   }
   scene.setMode(nextMode === 'full' ? 'full' : nextMode);
+  document.documentElement.classList.remove('direct-full');
   greeting.setAttribute('aria-hidden', String(nextMode === 'right'));
   entry.classList.add('is-hidden');
   entry.setAttribute('aria-hidden', 'true');
@@ -147,6 +219,7 @@ function activateMode(nextMode, nextSession) {
 
 function showMenu() {
   if (busy) return;
+  document.documentElement.classList.remove('direct-full');
   if (document.fullscreenElement) {
     document.exitFullscreen?.().catch(() => {});
   }
@@ -239,6 +312,7 @@ function setupControls() {
   menuBtn.addEventListener('click', showMenu);
 
   document.addEventListener('fullscreenchange', () => {
+    directFullscreenPending = false;
     const isFullscreen = Boolean(document.fullscreenElement);
     fullscreenBtn.setAttribute('aria-label', isFullscreen ? '退出全屏' : '进入全屏');
     fullscreenBtn.title = isFullscreen ? '退出全屏' : '全屏';
@@ -278,6 +352,10 @@ function setupInteraction() {
   canvas.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (musicDesired && audio?.paused) tryPlayMusic();
+    if (directFullscreenPending) {
+      directFullscreenPending = false;
+      if (!document.fullscreenElement) requestFullscreenQuietly();
+    }
     if (pointers.size >= 2) {
       event.preventDefault();
       return;
@@ -520,6 +598,7 @@ function frame() {
 
 function boot() {
   serverPromise = detectServer();
+  applyPromoBranding();
   try {
     scene = createChristmasTreeScene(canvas);
   } catch (error) {
@@ -548,6 +627,7 @@ function boot() {
       return {
         mode,
         busy,
+        direct: directFull,
         sync: session.kind,
         yaw: session.userYaw,
         zoom: session.zoom,
@@ -563,6 +643,8 @@ function boot() {
       };
     },
   };
+
+  if (directFull) chooseMode('full');
 }
 
 boot();

@@ -6,7 +6,8 @@
   "description": "A 3D particle Christmas tree for one screen or two, with WebSocket and same-browser split-screen sync.",
   "scripts": {
     "start": "node server.mjs",
-    "dev": "node --watch server.mjs"
+    "dev": "node --watch server.mjs",
+    "promo-link": "node scripts/promo-link.mjs"
   },
   "engines": {
     "node": ">=20"

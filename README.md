@@ -1,12 +1,14 @@
 # Merry Christmas · 3D 粒子圣诞树
 
-一棵可以放在**一块屏**或**两块屏**上的 3D 粒子圣诞树。打开页面只需选择「左屏 / 右屏 / 全屏」，没有照片上传；进入后只保留圣诞树、左上角标题、飘雪、背景音乐和少量图标控制。
+一棵可以放在**一块屏**或**两块屏**上的 3D 粒子圣诞树。打开页面只需选择「左屏 / 右屏 / 全屏」，没有照片上传；进入后只保留圣诞树、左上角标题、飘雪、背景音乐和少量图标控制。宣传时可以用 `?mode=full` 跳过选择页，直接进入单屏模式。
 
 ![模式选择](docs/preview-entry.jpg)
 
 ![单屏全屏模式](docs/preview-full.jpg)
 
 ![双屏拼接模式](docs/preview-split.jpg)
+
+![宣传定制页](docs/preview-promo.jpg)
 
 ## 功能
 
@@ -17,6 +19,7 @@
 - **飘雪、星形树顶、金色反光、轻微自动旋转**。
 - **触控 / 鼠标交互**：单指拖动旋转；双指捏合放大缩小（约 0.7×–2.2×）；桌面端可用滚轮或触控板双指缩放；点击让整棵树散开成星云，再自动聚合回圣诞树。
 - **双屏同步**：树的方向、缩放、自动旋转相位、散开动画、雪花和点击事件同步。
+- **宣传直达与定制**：`?mode=full` 直达单屏场景；`?club=` 添加群名/车友会名；`?sponsor=` 添加商家鸣谢，`?sponsorUrl=` 可点击跳转。
 - **背景音乐**：_We Wish You a Merry Christmas_（Kevin MacLeod，CC BY 3.0）。
 - 没有摄像头权限、没有照片上传、没有需要配置的外部服务；除自定义后端外不需要联网加载任何 CDN。
 
@@ -67,6 +70,50 @@ HOST=0.0.0.0 npm start
 - 浏览器要求先有用户操作才能播放音频，所以音乐在点击模式按钮后才开始。
 - 音乐是 *We Wish You a Merry Christmas* 的器乐版本，作者 Kevin MacLeod（[incompetech.com](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100369)），按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 使用；曲调本身为传统民歌 / 公有领域。来源与许可文件在 [`public/audio/CREDITS.txt`](public/audio/CREDITS.txt)。
 - 页面右下角 `i` 里有完整的音乐、字体和视觉来源说明。
+
+## 宣传直达链接与定制页
+
+### 直达全屏
+
+在地址后面加 `mode=full`：
+
+```text
+https://berserkker.github.io/dual-screen-xmas/?mode=full
+```
+
+页面会跳过「左屏 / 右屏 / 全屏」选择页，直接进入单屏的圣诞树场景。浏览器通常不允许无交互自动播放声音和进入全屏，所以页面会先尝试一次；如果被浏览器拦住，**第一次点树时**会继续开启音乐并请求全屏。
+
+### 群名 / 商家鸣谢
+
+在直达链接上继续加参数即可，默认页面不受影响：
+
+```text
+https://berserkker.github.io/dual-screen-xmas/?mode=full&club=理想i6车友会&sponsor=示例车品&sponsorUrl=https%3A%2F%2Fexample.com
+```
+
+- `club`（或 `group`）：显示在左上角 `Merry Christmas` 上方的小字，同时用于网页标题。
+- `sponsor`：显示在标题下方的「鸣谢」文字；`i` 弹窗里也会出现。
+- `sponsorUrl`：可选，必须是 `http://` 或 `https://` 链接；填写后商家名称可以点击跳转。
+- 添加群名/鸣谢不代表移除原有音乐、字体和视觉来源署名。
+- 目前定制只支持文字和链接，不支持上传商家 logo 图片。
+
+### 生成编码后的链接
+
+中文、空格和链接参数需要 URL 编码，直接手写容易出错。项目带了一个小脚本：
+
+```bash
+npm run promo-link -- \
+  --club "理想 i6 车友会" \
+  --sponsor "示例车品" \
+  --sponsor-url "https://example.com" \
+  --mode full
+```
+
+脚本会输出一个已经编码好的宣传链接。选项：
+
+- `--mode full` 直达全屏；`--mode none` 保留模式选择页。
+- `--base URL` 用于本地或其他域名测试，默认 `https://berserkker.github.io/dual-screen-xmas/`。
+- `--group` 是 `--club` 的别名。
 
 ## 本地与 GitHub Pages 的区别
 
@@ -122,6 +169,7 @@ public/
   vendor/three/          本地打包的 Three.js r160 和用到的扩展
   sync-config.js         本地 / 静态部署同步标记
 server.mjs               本地静态服务 + WebSocket + 服务器时钟
+scripts/promo-link.mjs   宣传链接生成器
 .github/workflows/pages.yml
 docs/                    README 用截图
 ```
@@ -143,6 +191,7 @@ docs/                    README 用截图
 ## 已知限制
 
 - 只支持鼠标 / 触摸拖动旋转、双指捏合 / 滚轮缩放和轻点散开，**没有摄像头手势识别**，也没有照片云 / 图片上传。
+- 宣传定制目前不支持上传商家 logo；只支持群名、鸣谢文字和可选的商家链接。
 - 左右屏没有自动校准尺寸；两块屏幕应使用相同的 16:9 窗口/屏幕尺寸。树本身在 32:9 虚拟画布里居中。竖屏手机打开全屏模式时会自动缩小树以完整显示，但双手柄/双屏模式仍然按横屏舞台设计。
 - **没有物理接缝宽度补偿**：现在按每块屏 16:9、接缝宽度为 0 处理。上车后如果两块屏之间有明显黑边，需要再加 `gap` 参数；这也是实车联调时的主要适配项。
 - 还没有在 2025 款理想 i6 上实车验证。上车前需确认两块屏能同时开浏览器、中控屏可沉浸全屏、车机 WebGL 性能足够，以及两屏亮度/色温一致。
@@ -156,4 +205,3 @@ docs/                    README 用截图
 - 背景音乐：Kevin MacLeod 的 _We Wish You a Merry Christmas_，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)；详见 [`public/audio/CREDITS.txt`](public/audio/CREDITS.txt)。
 - 字体：Cinzel，SIL Open Font License 1.1；许可文件在 [`public/fonts/Cinzel-OFL.txt`](public/fonts/Cinzel-OFL.txt)。
 - 3D 引擎：[Three.js](https://threejs.org/) r160，MIT；许可文件在 [`public/vendor/three/LICENSE`](public/vendor/three/LICENSE)。
-# xmas
